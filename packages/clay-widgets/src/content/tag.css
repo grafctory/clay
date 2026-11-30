@@ -40,14 +40,10 @@ clay-tag {
     border-radius: var(--skin--border-radius-100);
 
     /*
-     * The label is held to one line, so a tag never grows taller than the line it sits in. Clipping keeps the label
-     * inside the outline without making the tag a scroll container, which would take the baseline from the bottom
-     * edge of the box and lift the tag clear of the line of text it is set in, as hiding the overflow would.
+     * The label is held to one line through the data-clipped attribute of the design system, which the markup sets,
+     * so a tag never grows taller than the line it sits in. The cut falls at the edge of the box, which keeps the
+     * label inside the outline the tag draws.
      */
-
-    overflow: clip;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 
     font-size: var(--skin--font-size-small);
     font-weight: var(--skin--font-weight-strong);

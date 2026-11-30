@@ -131,8 +131,8 @@ export function Infobox({
 	}, sections.map((section, index) => <dl key={index}>{section.map(({ label, value }, index) =>
 		<Fragment key={index}>
 
-			<dt>{label}</dt>
-			<dd>{isBoolean(value) ? String(value) : value}</dd>
+			<dt data-clipped={"bleed"}>{label}</dt>
+			<dd data-clipped={"bleed"}>{isBoolean(value) ? String(value) : value}</dd>
 
 		</Fragment>
 	)}</dl>)) : null;

@@ -24,20 +24,14 @@ clay-toc {
     display: block;
 
     /*
-     * Labels are kept to one line each, clipped with an ellipsis where they outrun the column, so a long identifier
-     * neither breaks midway nor widens the outline. Each label is a block of its own, standing beside the chevron
-     * floated at the end of a summary, so the ellipsis falls before the chevron rather than running under it.
-     *
-     * The clip reaches past the label, clear of the focus mark of any link the label holds, so the mark
-     * shows whole while the ellipsis still cuts text at the edge of the column, where the outline ends for the reader.
+     * Labels are cut short where they outrun the column, so a long identifier neither breaks midway nor widens the
+     * outline: each label carries the data-clipped attribute of the design system, which the markup sets. A label is
+     * a block of its own, standing beside the chevron floated at the end of a summary, so the ellipsis falls before
+     * the chevron rather than running under it.
      */
 
     & :is(li, a, summary) > span {
         display: flow-root;
-        overflow: clip;
-        overflow-clip-margin: var(--skin--spacing-050);
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     /*

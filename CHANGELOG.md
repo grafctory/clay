@@ -37,7 +37,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   look. A `normal` tag carries the colour only as far as the label stays legible on its own tint, darkening or
   lightening a colour close to the page until it reads, which holds the label above 5.5:1 whatever the consumer passes
 
+- `@grafctory/clay-widgets` - the widgets read `@grafctory/skin` 0.4, whose `data-clipped` attribute they cut text
+  short with, so an app installs that line beside them
+
 ### Fixed
+
+- `@grafctory/clay-widgets/infobox` - a value listing items cuts each item short with an ellipsis where it outruns the
+  column, rather than slicing it mid-glyph at the edge with nothing to show that the value goes on. A value holding a
+  single item is the one a reader met this on most often, since it reads as a plain value yet was cut as a list
 
 - `@grafctory/clay-widgets/card` - a badge wider than the image beside it takes the room it needs from the title,
   rather than being cut short at the width of the picture, so a count or a classification reaches a reader whole. The

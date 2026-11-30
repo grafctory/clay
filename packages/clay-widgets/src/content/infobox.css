@@ -58,19 +58,12 @@ clay-infobox {
 
         /*
          * Spacing between entries comes from the grid gap, replacing the margins the base list rules set. Labels and
-         * values are kept to one line each, clipped with an ellipsis where they outrun their column, so one long value
-         * neither wraps the row nor widens the infobox; wrapping infoboxes release values from this rule, as set below.
-         *
-         * The clip reaches past the box, clear of the focus mark of any link the cell holds, so the mark
-         * shows whole while the ellipsis still cuts text at the edge of the box, where the column ends for the reader.
+         * values are cut short where they outrun their column, so one long value neither wraps the row nor widens the
+         * infobox: both carry the data-clipped attribute of the design system, which the markup sets.
          */
 
         & > dt,
         & > dd {
-            overflow: clip;
-            overflow-clip-margin: var(--skin--spacing-050);
-            text-overflow: ellipsis;
-            white-space: nowrap;
             margin: 0;
         }
 
@@ -104,9 +97,11 @@ clay-infobox {
             &:has(> ul) {
 
                 /*
-                 * A value holding a list stops clipping, which would hide the hanging markers; the list clips instead,
-                 * at the trailing edge, leaving the width of the column gap to the markers at the leading one, and room
-                 * for the focus mark of a link above and below, as the value would.
+                 * A value holding a list stops clipping, which would hide the hanging markers, and each item is cut
+                 * short on its own instead: the ellipsis is drawn by the box holding the line, and here that box is
+                 * the item rather than the value. The items are the consumer's markup, which carries no attribute of
+                 * ours, so the item restates by hand what data-clipped states for a value, the clip reaching past the
+                 * box so that a hanging marker and the focus mark of a link show whole.
                  */
 
                 overflow: visible;
@@ -117,9 +112,11 @@ clay-infobox {
 
                     padding-left: 0;
 
-                    clip-path: inset(
-                            calc(-1 * var(--skin--spacing-050)) 0 calc(-1 * var(--skin--spacing-050)) calc(-1 * var(--skin--spacing-100))
-                    );
+                    & > li {
+                        overflow: clip;
+                        overflow-clip-margin: var(--skin--spacing-050);
+                        text-overflow: ellipsis;
+                    }
 
                     /*
                      * Items are marked by a small grey dot, telling a value made of several items from a single one

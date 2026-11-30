@@ -507,7 +507,7 @@ function list(entries: readonly Entry[], current: Optional<string>, accordion?: 
  * on the line rather than on the link around it, where it would be announced again as a description of the link.
  */
 function wording(label: ComponentChildren): ComponentChildren {
-	return <span title={isString(label) ? label : undefined}>{label}</span>;
+	return <span data-clipped={"bleed"} title={isString(label) ? label : undefined}>{label}</span>;
 }
 
 /**

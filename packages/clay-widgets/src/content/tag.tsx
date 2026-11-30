@@ -89,6 +89,8 @@ export function Tag({
 		look,
 		color,
 
+		"data-clipped": true,
+
 		// attr() can't yet portably read a colour
 
 		style: color === undefined ? undefined : { "--clay-tag-color": color }

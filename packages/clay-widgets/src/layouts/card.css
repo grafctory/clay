@@ -115,7 +115,8 @@ clay-card {
     /*
      * A badge is guidance rather than text, rendered as a label of an infobox is: it takes the size and weight
      * of the title beside it, set apart by the label colour alone, which holds 4.5:1 in both schemes, and is kept to
-     * one line, clipped with an ellipsis where it outruns the side column rather than wrapping the row.
+     * one line, cut short where it outruns the side column rather than wrapping the row, through the data-clipped
+     * attribute of the design system, which the markup sets.
      */
 
     & > .badge {
@@ -125,9 +126,6 @@ clay-card {
         max-width: 100%;
         grid-column: 2 / -1;
         justify-self: end;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
         text-align: end;
         color: var(--skin--color-label);
 

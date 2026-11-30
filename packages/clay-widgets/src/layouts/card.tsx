@@ -117,7 +117,7 @@ export function Card({
 	}, <>
 
 		{isContent(title) && <span>{title}</span>}
-		{isContent(badge) && <span class="badge">{badge}</span>}
+		{isContent(badge) && <span class="badge" data-clipped>{badge}</span>}
 
 		{isContent(children) && <div>{children}</div>}
 
