@@ -1,6 +1,6 @@
 {
   "name": "@grafctory/clay-markdown",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Preact Markdown documents for @grafctory/clay.",
   "keywords": [
     "typescript",
@@ -51,7 +51,7 @@
     "check": "npx vitest --config ../../vitest.config.ts --root . --typecheck --passWithNoTests run"
   },
   "dependencies": {
-    "@grafctory/clay-widgets": "^0.5.0",
+    "@grafctory/clay-widgets": "^0.6.0",
     "@grafctory/core": "^0.14.0",
     "gemoji": "^8.1.0",
     "hast-util-heading-rank": "^3.0.0",
@@ -70,7 +70,7 @@
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
-    "@grafctory/clay": "^0.5.0",
+    "@grafctory/clay": "^0.6.0",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.6",
@@ -81,7 +81,7 @@
     "vitest": "^5.0.5"
   },
   "peerDependencies": {
-    "@grafctory/clay": "^0.5.0",
+    "@grafctory/clay": "^0.6.0",
     "preact": "^10.27.2"
   }
 }
