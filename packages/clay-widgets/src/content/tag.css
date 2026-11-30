@@ -15,26 +15,48 @@
  */
 
 /*
- * A tag sets a short label in a rounded outline, inline with the text around it, wrapping rather than clipping past its
- * room so no part of the label is ever hidden. The look decides how loud it is, and how the colour handed over
- * through the --clay-tag-color property is shown on it, as a dot, a tint or a fill.
+ * A tag sets a short label in a rounded outline, inline with the text around it, cutting the label short with an
+ * ellipsis where it outruns the room the tag has, so the outline closes around the label whatever its wording. The
+ * look decides how loud it is, and how the colour handed over through the --clay-tag-color property is shown on the
+ * tag, as a dot beside the label, a tint over the whole outline, or a fill behind the label.
  */
+
+/*
+ * The widest a tag grows before its label is cut short, held to the room around it wherever that is narrower. The cap
+ * is stated in the text size of the tag itself, so it holds the same wording however large the text around it is set.
+ */
+
+@property --clay-tag-max-width {
+    syntax: "*";
+    inherits: true;
+    initial-value: 15em;
+}
 
 clay-tag {
 
     display: inline-block;
-    max-width: 100%;
+    max-width: min(var(--clay-tag-max-width), 100%);
     padding: var(--skin--spacing-010) var(--skin--spacing-075);
     border: var(--skin--border-width) var(--skin--border-style) var(--skin--border-color);
     border-radius: var(--skin--border-radius-100);
-    overflow-wrap: anywhere;
-    vertical-align: baseline;
+
+    /*
+     * The label is held to one line, so a tag never grows taller than the line it sits in. Clipping keeps the label
+     * inside the outline without making the tag a scroll container, which would take the baseline from the bottom
+     * edge of the box and lift the tag clear of the line of text it is set in, as hiding the overflow would.
+     */
+
+    overflow: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
     font-size: var(--skin--font-size-small);
     font-weight: var(--skin--font-weight-strong);
 
     /* The dot is kept concentric with the rounded start cap. */
 
-    &[color]:not([look]), &[color][look="normal"] {
+    &[color]:not([look]),
+    &[color][look="normal"] {
 
         padding-inline-start: var(--skin--spacing-010);
 
@@ -54,7 +76,7 @@ clay-tag {
 
     &[look="subtle"] {
 
-        font-weight: normal;
+        font-weight: var(--skin--font-weight);
 
         /* At 35% the label holds 5.3:1 on its tint for any sRGB colour, in both schemes. */
 

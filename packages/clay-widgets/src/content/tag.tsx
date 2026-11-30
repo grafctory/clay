@@ -31,12 +31,15 @@ import "./tag.css";
  * Creates a tag.
  *
  * Sets a short label in a rounded outline, inline with the content around it, so a value classifying an item stands
- * apart from the running text. A label outrunning the room it is given wraps rather than being clipped, so it stays
- * readable in full at any text size, though only a short one is picked out at a glance.
+ * apart from the running text. A tag keeps to a single line, and a label outrunning the room it has is cut short with
+ * an ellipsis inside the outline, so the wording is best kept to the word or two a reader takes in at a glance. The
+ * `--clay-tag-max-width` knob caps how wide a tag grows, and the room around the tag caps it wherever that room is
+ * narrower, so the same label is cut short sooner in a narrow column than in a paragraph.
  *
- * Assistive technologies meet the label alone, so the wording carries whatever the look and the colour suggest. A tag
- * adds no break of its own to the text read around it: inside a link or a heading, keep a space or punctuation between
- * tags and the neighbouring text, or the accessible name runs them together into a single word.
+ * Assistive technologies meet the label alone, so the wording carries whatever the look and the colour suggest. A label
+ * cut short on screen still reaches them in full, since the ellipsis is drawn rather than written into the label. A tag
+ * adds no break of its own to the text read around it. Inside a link or a heading, a space or punctuation between tags
+ * and the neighbouring text keeps the accessible name from running them together into a single word.
  *
  * @param options The widget configuration
  *
@@ -80,9 +83,14 @@ export function Tag({
 }) {
 
 	return createElement("clay-tag", {
+
 		look,
 		color,
-		style: color === undefined ? undefined : { "--clay-tag-color": color } // attr() can't yet portably read a colour
+
+		// attr() can't yet portably read a colour
+
+		style: color === undefined ? undefined : { "--clay-tag-color": color }
+
 	}, children);
 
 }

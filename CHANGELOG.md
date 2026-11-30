@@ -23,6 +23,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   rather than after the shape it is drawn in, so `Tag` replaces `Pill` on the `tag` subpath, rendering `clay-tag` and
   reading its colour from the `--clay-tag-color` property rather than from `--clay-pill-color`
 
+- `@grafctory/clay-widgets/tag` - a tag keeps to a single line and cuts a label outrunning its room short with an
+  ellipsis inside the outline, rather than wrapping it across lines. A tag therefore never grows taller than the line it
+  sits in, and a container holding its content to one line can no longer clip a label mid-glyph. The new
+  `--clay-tag-max-width` knob caps how wide a tag grows, at 15em of the tag's own text by default, so the cap holds the
+  same wording at any text size. A label cut short on screen still reaches assistive technologies in full, since the
+  ellipsis is drawn rather than written into the label, which a consumer passes whole
+
 ### Fixed
 
 - `@grafctory/clay-markdown` - a document costs a reader only the grammars for the languages its code blocks

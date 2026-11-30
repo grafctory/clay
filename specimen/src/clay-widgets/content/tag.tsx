@@ -26,7 +26,7 @@ import { Tag } from "@grafctory/clay-widgets/tag";
 /**
  * Creates the tag section.
  *
- * Shows tags in each look, first in the page colours and then coded by series colours, and one wrapped by its room.
+ * Shows tags in each look, first in the page colours and then coded by series colours, and one cut short by its room.
  *
  * @returns The tag section
  */
@@ -62,7 +62,8 @@ export function Tags() {
 			<Tag look="strong" color="var(--skin--color-series-3)">Law</Tag>
 		</p>
 
-		<p>A label outrunning its room wraps, so it stays readable in full.</p>
+		<p>A label outrunning its room is cut short with an ellipsis, so the outline closes around it whatever the
+			wording.</p>
 
 		<div style={{ maxWidth: "10em" }}>
 			<Tag>Comparative Constitutional Law</Tag>
