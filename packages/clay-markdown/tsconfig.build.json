@@ -6,6 +6,9 @@
   },
   "references": [
     {
+      "path": "../clay/tsconfig.build.json"
+    },
+    {
       "path": "../clay-widgets/tsconfig.build.json"
     }
   ],

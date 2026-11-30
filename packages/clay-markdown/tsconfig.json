@@ -19,6 +19,7 @@
     "sourceMap": true,
     "skipLibCheck": true,
     "types": [
+      "node",
       "vite/client"
     ],
     "customConditions": [

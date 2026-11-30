@@ -20,7 +20,7 @@
  * @module
  */
 
-import { Markdown } from "@grafctory/clay-markdown/markdown";
+import { Markdown } from "@grafctory/clay-markdown";
 
 
 const text = `---

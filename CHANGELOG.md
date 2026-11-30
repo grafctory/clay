@@ -10,6 +10,23 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased](https://github.com/grafctory/clay/compare/v0.5.0...HEAD)
 
+### Changed
+
+- `@grafctory/clay-markdown` - the document is rendered by the component the package itself exports, rather than by one
+  reached through a `markdown` subpath, so a package carrying a single capability is imported by its own name
+
+- `@grafctory/clay-markdown` - the package declares `@grafctory/clay` among its peer dependencies, which an app
+  rendering Markdown already installs for the widgets a document is drawn with, so the package now states the install
+  it asks for rather than leaving it to be inherited from the widgets it is built on
+
+### Fixed
+
+- `@grafctory/clay-markdown` - a document costs a reader only the grammars for the languages its code blocks
+  name and, where its text carries a shortcode, the table naming the emoji, each fetched as a text calls for it. The
+  Markdown stack of a built page drops by about 190 kB minified, 60 kB gzipped, so a page rendering Markdown no longer
+  pushes its entry chunk past the 500 kB a bundler warns at. Code and shortcodes met for the first time show as the
+  text states them until what they call for arrives, and in full from the next document on
+
 ## [0.5.0](https://github.com/grafctory/clay/compare/v0.4.1...v0.5.0) - 2026-11-26
 
 ### Added

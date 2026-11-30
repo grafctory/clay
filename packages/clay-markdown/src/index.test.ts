@@ -14,15 +14,33 @@
  * limitations under the License.
  */
 
+import type { Element as Node, Root as Tree } from "hast";
+import hljs from "highlight.js/lib/core";
 import { createElement, Fragment, render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Markdown } from "./markdown.js";
+import { Markdown } from "./index.js";
+import { createResources, fetchResources, Grammars } from "./index.core.js";
 
 
 function mount(text: string, meta?: Parameters<typeof Markdown>[0]["meta"]): void {
 	act(() => render(createElement(Markdown, { meta, children: text }), document.body));
+}
+
+/**
+ * Renders the text and waits out the loads it asks for, so that the assertions after it see the document a reader
+ * meets once every grammar and every table the text names has arrived and the widget has rendered it again.
+ */
+async function settle(text: string, meta?: Parameters<typeof Markdown>[0]["meta"]): Promise<void> {
+
+	mount(text, meta);
+
+	await act(async () => {
+		await fetchResources(text);
+		await Promise.resolve();
+	});
+
 }
 
 function texts(selector: string): string[] {
@@ -100,17 +118,67 @@ describe("Markdown", () => {
 
 		it("should replace emoji shortcodes", async () => {
 
-			mount("Fine :+1:");
+			await settle("Fine :+1:");
 
 			expect(texts("p")).toEqual(["Fine 👍"]);
 
 		});
 
+		it("should leave shortcodes it cannot name as the text states them", async () => {
+
+			await settle("Fine :no-such-shortcode:");
+
+			expect(texts("p")).toEqual(["Fine :no-such-shortcode:"]);
+
+		});
+
 		it("should highlight fenced code by language", async () => {
 
-			mount("```js\nconst x = 1;\n```");
+			await settle("```js\nconst x = 1;\n```");
 
 			expect(document.querySelectorAll("pre > code.hljs span[class^='hljs-']").length).toBeGreaterThan(0);
+
+		});
+
+		it("should highlight fenced code named by a language alias", async () => {
+
+			await settle("```ts\nconst x: number = 1;\n```");
+
+			expect(document.querySelectorAll("pre > code.hljs span[class^='hljs-']").length).toBeGreaterThan(0);
+
+		});
+
+		it("should show fenced code before its grammar arrives, and highlight it once it has", async () => {
+
+			mount("```rust\nlet x = 1;\n```");
+
+			expect(texts("pre > code")).toEqual(["let x = 1;\n"]);
+			expect(document.querySelectorAll("span[class^='hljs-']").length).toBe(0);
+
+			await act(async () => {
+				await fetchResources("```rust\nlet x = 1;\n```");
+				await Promise.resolve();
+			});
+
+			expect(document.querySelectorAll("pre > code.hljs span[class^='hljs-']").length).toBeGreaterThan(0);
+
+		});
+
+		it("should leave fenced code in a language it cannot draw as the text states it", async () => {
+
+			await settle("```no-such-language\nplain\n```");
+
+			expect(texts("pre > code")).toEqual(["plain\n"]);
+			expect(document.querySelectorAll("span[class^='hljs-']").length).toBe(0);
+
+		});
+
+		it("should leave fenced code naming no language as the text states it", async () => {
+
+			await settle("```\nplain\n```");
+
+			expect(texts("pre > code")).toEqual(["plain\n"]);
+			expect(document.querySelectorAll("span[class^='hljs-']").length).toBe(0);
 
 		});
 
@@ -577,6 +645,206 @@ describe("Markdown", () => {
 			expect(document.body.textContent).toBe("rendered");
 
 		});
+
+	});
+
+});
+
+
+describe("Resources", () => {
+
+	it("should take in one load at a time", async () => {
+
+		expect(createResources().loads).toBe(0);
+		expect(createResources().loaded().loaded().loads).toBe(2);
+
+	});
+
+});
+
+
+describe("deferred resources", () => {
+
+	/**
+	 * Loads the module afresh, so that a test meets the resources as a reader opening their first document does,
+	 * whatever the tests running before it have already brought into the registry they share.
+	 */
+	async function cold(): Promise<typeof import("./index.core.js")> {
+
+		vi.resetModules();
+
+		return import("./index.core.js");
+
+	}
+
+	/**
+	 * Reads the token classes a tree carries, as a stylesheet selects them.
+	 */
+	function tokens(tree: Tree): string[] {
+
+		const classes = (node: Tree | Node): string[] => [
+			...node.type === "element" && Array.isArray(node.properties.className)
+				? node.properties.className.map(String)
+				: [],
+			...node.children.flatMap(child => child.type === "element" ? classes(child) : [])
+		];
+
+		return classes(tree).filter(name => name.startsWith("hljs"));
+
+	}
+
+	/**
+	 * Reads the text a tree shows.
+	 */
+	function content(tree: Tree): string {
+
+		const text = (node: Tree | Node): string => node.children.map(child =>
+			child.type === "text" ? child.value : child.type === "element" ? text(child) : ""
+		).join("");
+
+		return text(tree);
+
+	}
+
+
+	describe("fetchResources", () => {
+
+		it("should ask for nothing for a text naming no language and no shortcode", async () => {
+
+			const { fetchResources } = await cold();
+
+			expect(fetchResources("# Title\n\nPlain text.")).toBeUndefined();
+
+		});
+
+		it("should ask for the grammar a fenced code block names", async () => {
+
+			const { fetchResources } = await cold();
+
+			expect(fetchResources("```python\npass\n```")).toBeInstanceOf(Promise);
+
+		});
+
+		it("should ask for the table a shortcode calls for", async () => {
+
+			const { fetchResources } = await cold();
+
+			expect(fetchResources("Fine :+1:")).toBeInstanceOf(Promise);
+
+		});
+
+		it("should ask for nothing a second time, once everything a text names is in place", async () => {
+
+			const { fetchResources } = await cold();
+
+			await fetchResources("```python\npass\n```\n\nFine :+1:");
+
+			expect(fetchResources("```python\npass\n```\n\nFine :+1:")).toBeUndefined();
+
+		});
+
+		it("should ask for nothing for a language highlight.js draws no grammar for", async () => {
+
+			const { fetchResources } = await cold();
+
+			expect(fetchResources("```no-such-language\nplain\n```")).toBeUndefined();
+
+		});
+
+	});
+
+	describe("fenced code", () => {
+
+		it("should leave code plain while its grammar is missing", async () => {
+
+			const { transform } = await cold();
+
+			const tree = transform("```python\npass\n```");
+
+			expect(tokens(tree)).toEqual([]);
+			expect(content(tree)).toBe("pass\n");
+
+		});
+
+		it("should colour code once its grammar is in place", async () => {
+
+			const { fetchResources, transform } = await cold();
+
+			await fetchResources("```python\npass\n```");
+
+			const tree = transform("```python\npass\n```");
+
+			expect(tokens(tree)).toContain("hljs");
+			expect(tokens(tree).filter(name => name.startsWith("hljs-")).length).toBeGreaterThan(0);
+			expect(content(tree)).toBe("pass\n");
+
+		});
+
+		it("should leave code naming no language plain", async () => {
+
+			const { transform } = await cold();
+
+			const tree = transform("```\nplain\n```");
+
+			expect(tokens(tree)).toEqual([]);
+			expect(content(tree)).toBe("plain\n");
+
+		});
+
+	});
+
+	describe("emoji shortcodes", () => {
+
+		it("should leave shortcodes as written while their table is missing", async () => {
+
+			const { transform } = await cold();
+
+			expect(content(transform("Fine :+1:"))).toBe("Fine :+1:");
+
+		});
+
+		it("should read shortcodes once their table is in place", async () => {
+
+			const { fetchResources, transform } = await cold();
+
+			await fetchResources("Fine :+1:");
+
+			expect(content(transform("Fine :+1:"))).toBe("Fine 👍");
+
+		});
+
+	});
+
+});
+
+
+describe("Grammars", () => {
+
+	it("should give each language the aliases the installed highlight.js draws it under", async () => {
+
+		const names = new Set(Object.keys(Grammars));
+
+		const drawn = Object.fromEntries(await Promise.all(Object.entries(Grammars).map(async ([name, [, load]]) => {
+
+			const instance = hljs.newInstance();
+
+			instance.registerLanguage(name, (await load()).default);
+
+			return [name, (instance.getLanguage(name)?.aliases ?? []).filter(alias => !names.has(alias)).join(" ")];
+
+		})));
+
+		expect(Object.fromEntries(Object.entries(Grammars).map(([name, [aliases]]) => [name, aliases]))).toEqual(drawn);
+
+	});
+
+	it("should state each language and each alias once", () => {
+
+		const stated = Object.entries(Grammars).flatMap(([name, [aliases]]) =>
+			[name, ...aliases.split(" ").filter(alias => alias !== "")]
+		);
+
+		expect(stated.filter((name, index) => stated.indexOf(name) !== index)).toEqual([]);
 
 	});
 
