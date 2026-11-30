@@ -24,7 +24,7 @@ import { Empties } from "@grafctory/specimen/clay-widgets/content/empty.js";
 import { Headings } from "@grafctory/specimen/clay-widgets/content/heading.js";
 import { Images } from "@grafctory/specimen/clay-widgets/content/image.js";
 import { Infoboxes } from "@grafctory/specimen/clay-widgets/content/infobox.js";
-import { Pills } from "@grafctory/specimen/clay-widgets/content/pill.js";
+import { Tags } from "@grafctory/specimen/clay-widgets/content/tag.js";
 import { Texts } from "@grafctory/specimen/clay-widgets/content/text.js";
 import { Buttons } from "@grafctory/specimen/clay-widgets/controls/button.js";
 import { Checkboxes } from "@grafctory/specimen/clay-widgets/controls/checkbox.js";
@@ -67,7 +67,7 @@ const samples: readonly Sample[] = [
 
 	{ id: "heading", group: "Content", title: "Heading", view: <Headings/> },
 	{ id: "text", group: "Content", title: "Text", view: <Texts/> },
-	{ id: "pill", group: "Content", title: "Pill", view: <Pills/> },
+	{ id: "tag", group: "Content", title: "Tag", view: <Tags/> },
 	{ id: "image", group: "Content", title: "Image", view: <Images/> },
 	{ id: "infobox", group: "Content", title: "Infobox", view: <Infoboxes/> },
 	{ id: "empty", group: "Content", title: "Empty", view: <Empties/> },

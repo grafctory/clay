@@ -15,12 +15,12 @@
  */
 
 /*
- * A pill sets a short label in a rounded outline, inline with the text around it, wrapping rather than clipping past its
- * room so no part of the label is ever hidden. The look decides how loud it is, and the colour a consumer hands over
- * through the --clay-pill-color property marks it with a dot, a tint or a fill, the look deciding which.
+ * A tag sets a short label in a rounded outline, inline with the text around it, wrapping rather than clipping past its
+ * room so no part of the label is ever hidden. The look decides how loud it is, and how the colour handed over
+ * through the --clay-tag-color property is shown on it, as a dot, a tint or a fill.
  */
 
-clay-pill {
+clay-tag {
 
     display: inline-block;
     max-width: 100%;
@@ -47,7 +47,7 @@ clay-pill {
             margin: calc((1lh - 1cap) / 2);
             margin-inline-end: var(--skin--spacing-050);
             border-radius: 50%;
-            background-color: var(--clay-pill-color);
+            background-color: var(--clay-tag-color);
         }
 
     }
@@ -59,9 +59,9 @@ clay-pill {
         /* At 35% the label holds 5.3:1 on its tint for any sRGB colour, in both schemes. */
 
         &[color] {
-            border-color: var(--clay-pill-color);
-            color: color-mix(in oklab, var(--clay-pill-color) 35%, var(--skin--color));
-            background-color: color-mix(in oklab, var(--clay-pill-color) 15%, var(--skin--background-color));
+            border-color: var(--clay-tag-color);
+            color: color-mix(in oklab, var(--clay-tag-color) 35%, var(--skin--color));
+            background-color: color-mix(in oklab, var(--clay-tag-color) 15%, var(--skin--background-color));
         }
 
     }
@@ -70,7 +70,7 @@ clay-pill {
         padding-inline: var(--skin--spacing-050);
         border-color: transparent;
         color: var(--skin--background-color);
-        background-color: var(--clay-pill-color, var(--skin--color));
+        background-color: var(--clay-tag-color, var(--skin--color));
     }
 
 }

@@ -89,7 +89,7 @@ export function Card({
 
 	/**
 	 * The badge classifying the item, at the top of the side column across from the title: a line of text,
-	 * {@link pill!Pill pills} or anything else kept to one line, clipped with an ellipsis where it outruns the column.
+	 * {@link tag!Tag tags} or anything else kept to one line, clipped with an ellipsis where it outruns the column.
 	 */
 	badge?: ComponentChildren
 

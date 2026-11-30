@@ -19,6 +19,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   rendering Markdown already installs for the widgets a document is drawn with, so the package now states the install
   it asks for rather than leaving it to be inherited from the widgets it is built on
 
+- `@grafctory/clay-widgets/tag` - the widget marking an item with a short classifying value is named after that role
+  rather than after the shape it is drawn in, so `Tag` replaces `Pill` on the `tag` subpath, rendering `clay-tag` and
+  reading its colour from the `--clay-tag-color` property rather than from `--clay-pill-color`
+
 ### Fixed
 
 - `@grafctory/clay-markdown` - a document costs a reader only the grammars for the languages its code blocks

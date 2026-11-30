@@ -225,13 +225,13 @@
       "@grafctory/source": "./src/content/text.css",
       "default": "./dist/content/text.css"
     },
-    "./pill": {
-      "@grafctory/source": "./src/content/pill.tsx",
-      "default": "./dist/content/pill.js"
+    "./tag": {
+      "@grafctory/source": "./src/content/tag.tsx",
+      "default": "./dist/content/tag.js"
     },
-    "./pill.css": {
-      "@grafctory/source": "./src/content/pill.css",
-      "default": "./dist/content/pill.css"
+    "./tag.css": {
+      "@grafctory/source": "./src/content/tag.css",
+      "default": "./dist/content/tag.css"
     },
     "./link": {
       "@grafctory/source": "./src/navigation/link.tsx",
