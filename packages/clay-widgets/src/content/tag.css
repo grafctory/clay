@@ -17,8 +17,7 @@
 /*
  * A tag sets a short label in a rounded outline, inline with the text around it, cutting the label short with an
  * ellipsis where it outruns the room the tag has, so the outline closes around the label whatever its wording. The
- * look decides how loud it is, and how the colour handed over through the --clay-tag-color property is shown on the
- * tag, as a dot beside the label, a tint over the whole outline, or a fill behind the label.
+ * look decides how loud the tag is, and how the colour handed over through the --clay-tag-color property codes it.
  */
 
 /*
@@ -53,24 +52,37 @@ clay-tag {
     font-size: var(--skin--font-size-small);
     font-weight: var(--skin--font-weight-strong);
 
-    /* The dot is kept concentric with the rounded start cap. */
+    /*
+     * A tag carrying a colour sets its label, outline and tint in it, so the coding reads from the whole tag rather
+     * than from a mark beside the label. The colour is carried only as far as the label holds the text contrast
+     * minimum on its tint, for any sRGB colour and in both schemes: the light page darkens it and the dark page
+     * lightens it, each cutting the chroma back to what the new lightness holds inside the sRGB gamut. A colour that
+     * has to reach a reader untouched belongs to the subtle look below, whose dot never repaints it.
+     */
 
     &[color]:not([look]),
     &[color][look="normal"] {
 
-        padding-inline-start: var(--skin--spacing-010);
+        /* An internal variable, never a knob: a consumer retunes the coding through the colour it hands over. */
 
-        &::before {
-            content: "";
-            display: inline-block;
-            vertical-align: top;
-            width: 1cap;
-            height: 1cap;
-            margin: calc((1lh - 1cap) / 2);
-            margin-inline-end: var(--skin--spacing-050);
-            border-radius: 50%;
-            background-color: var(--clay-tag-color);
-        }
+        --clay-tag-ink: light-dark(
+                oklch(from var(--clay-tag-color)
+                min(l, 0.45)
+                calc(c * min(1, 0.45 / max(l, 0.0001)))
+                h
+                ),
+                oklch(from var(--clay-tag-color)
+                max(l, 0.74)
+                min(c, 0.12)
+                h
+                )
+        );
+
+        /* The outline is worn thin, so it closes the tag without competing with the label inside it. */
+
+        border-color: color-mix(in oklab, var(--clay-tag-ink) 40%, transparent);
+        color: var(--clay-tag-ink);
+        background-color: color-mix(in oklab, var(--clay-tag-color) 15%, var(--skin--background-color));
 
     }
 
@@ -78,12 +90,34 @@ clay-tag {
 
         font-weight: var(--skin--font-weight);
 
-        /* At 35% the label holds 5.3:1 on its tint for any sRGB colour, in both schemes. */
+        /*
+         * The dot is kept concentric with the rounded start cap. A ring around it keeps a colour the consumer fixed
+         * to a brand visible without repainting it, so the dot and its ring together clear the mark contrast minimum
+         * whatever the dot alone does, on both pages and over the stripe, the tightest surface a tag is set on. The
+         * ring is a shadow rather than an outline, so the colour keeps its full area and forced colours drops the
+         * ring along with the dot it marks, rather than leaving a circle around a dot the page has swallowed.
+         */
 
         &[color] {
-            border-color: var(--clay-tag-color);
-            color: color-mix(in oklab, var(--clay-tag-color) 35%, var(--skin--color));
-            background-color: color-mix(in oklab, var(--clay-tag-color) 15%, var(--skin--background-color));
+
+            padding-inline-start: var(--skin--spacing-010);
+
+            &::before {
+                content: "";
+                display: inline-block;
+                vertical-align: top;
+                width: 1cap;
+                height: 1cap;
+                margin: calc((1lh - 1cap) / 2);
+                margin-inline-end: var(--skin--spacing-050);
+                border-radius: 50%;
+                background-color: var(--clay-tag-color);
+                box-shadow: 0 0 0 var(--skin--border-width) light-dark(
+                        color-mix(in oklab, var(--skin--color) 35%, var(--skin--background-color)),
+                        color-mix(in oklab, var(--skin--color) 42.5%, var(--skin--background-color))
+                );
+            }
+
         }
 
     }

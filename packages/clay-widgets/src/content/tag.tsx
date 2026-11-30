@@ -58,18 +58,20 @@ export function Tag({
 	 * How loud the tag appears among the items it marks; `normal` if omitted. A `subtle` tag recedes behind the
 	 * content around it, while a `strong` one is filled so it stands out at a glance.
 	 *
-	 * The look is emphasis only, never a meaning: forced colours mode drops the dot, the tint and the fill.
+	 * The look is emphasis only, never a meaning: forced colours mode drops the dot, the coloured label and the fill.
 	 */
 	look?: "subtle" | "normal" | "strong"
 
 	/**
 	 * The CSS colour coding the tag, so tags sharing a value are matched at a glance; the page colours if omitted.
-	 * The colour marks the label with a dot in the `normal` look, tints the label, border and fill in the `subtle`
-	 * look, and fills the tag behind a label in the page colour in the `strong` look.
 	 *
-	 * The `normal` and `subtle` looks keep the label legible whatever the colour, while a `strong` tag sets the label
-	 * in the page colour on the fill, so the consumer picks a fill holding 4.5:1 against the page colour in both
-	 * schemes, such as `light-dark(#06C, #4AF)`, darker than a light page and lighter than a dark one.
+	 * A `subtle` tag marks its label with a dot in the colour exactly as handed over, and the dot stays visible
+	 * against the page in both schemes whatever the colour is, so it is the look to reach for where a brand identity
+	 * fixes the colour. A `normal` tag sets its label and outline in the colour over a tint of it, carrying it only
+	 * as far as the label stays legible, so a colour close to the page is darkened or lightened until it reads.
+	 *
+	 * A `strong` tag fills the tag with the colour behind a label in the page colour, so the consumer picks a fill
+	 * holding 4.5:1 against the page in both schemes, such as `light-dark(#06C, #4AF)`.
 	 *
 	 * The colour is never announced to assistive technologies, so it never codes a meaning the label leaves unsaid.
 	 */

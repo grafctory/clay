@@ -30,6 +30,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   same wording at any text size. A label cut short on screen still reaches assistive technologies in full, since the
   ellipsis is drawn rather than written into the label, which a consumer passes whole
 
+- `@grafctory/clay-widgets/tag` - the two quieter looks swap, so a `subtle` tag now marks its label with a dot and a
+  `normal` one sets its label in the colour over a tint of it. A consumer relying on either look gets the other one and
+  has to swap the two values back to keep the drawing it had. The dot shows the colour exactly as it was handed over
+  and stays visible against the page in both schemes, so a brand identity fixing the colour is honoured by the `subtle`
+  look. A `normal` tag carries the colour only as far as the label stays legible on its own tint, darkening or
+  lightening a colour close to the page until it reads, which holds the label above 5.5:1 whatever the consumer passes
+
 ### Fixed
 
 - `@grafctory/clay-widgets/card` - a badge wider than the image beside it takes the room it needs from the title,
