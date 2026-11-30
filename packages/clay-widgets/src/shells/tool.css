@@ -276,8 +276,8 @@ clay-tool {
          * the row, and never wraps, so a bar keeps the height of a single row whatever text it carries. Items too wide
          * for the bar shrink, clipping what overflows them and ending clipped text with an ellipsis. The clip reaches
          * past the item, so the focus mark and the hover fill of a link nested in it show whole, while the ellipsis
-         * still cuts text at the edge of the item. A link standing in the bar is left unclipped, cutting its own
-         * wording short, so its marks show whole even where the browser keeps the clip to the edge of the box.
+         * still cuts text at the edge of the item. A link standing in the bar is cut by the item holding it, as its
+         * wording is text like any other.
          */
 
         & > :is(header, footer) {
@@ -287,15 +287,10 @@ clay-tool {
             white-space: nowrap;
 
             & > * {
-
                 min-inline-size: 0;
-
-                &:not(clay-link) {
-                    overflow: clip;
-                    overflow-clip-margin: var(--skin--spacing-050);
-                    text-overflow: ellipsis;
-                }
-
+                overflow: clip;
+                overflow-clip-margin: var(--skin--spacing-050);
+                text-overflow: ellipsis;
             }
 
             /*
@@ -618,15 +613,10 @@ clay-tool {
             & > div:not(.menu) {
 
                 & > * {
-
                     min-inline-size: 0;
-
-                    &:not(clay-link) {
-                        overflow: clip;
-                        overflow-clip-margin: var(--skin--spacing-050);
-                        text-overflow: ellipsis;
-                    }
-
+                    overflow: clip;
+                    overflow-clip-margin: var(--skin--spacing-050);
+                    text-overflow: ellipsis;
                 }
 
             }

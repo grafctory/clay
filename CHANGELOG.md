@@ -46,6 +46,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   column, rather than slicing it mid-glyph at the edge with nothing to show that the value goes on. A value holding a
   single item is the one a reader met this on most often, since it reads as a plain value yet was cut as a list
 
+- `@grafctory/clay-widgets/link` - a link carrying wording alone is laid out as the text it is, so a narrow box cuts
+  the line it stands in once, the wording and whatever follows it alike. The link used to be laid out as a box
+  instead, which a box cutting its content short could only slice mid-glyph, since there was no text of its own there
+  to end in an ellipsis. A link leading its wording with a glyph is unchanged, and goes on cutting its own wording
+  short so that the glyph beside the words is left whole
+
 - `@grafctory/clay-widgets/card` - a badge wider than the image beside it takes the room it needs from the title,
   rather than being cut short at the width of the picture, so a count or a classification reaches a reader whole. The
   description and the image keep their edges while it does, so a reader still runs an eye down a run of cards against

@@ -46,8 +46,8 @@ clay-link {
      * A logo or an icon in the link is centred on its wording, without stretching the line the link stands in, and
      * kept apart from it by a gap wider than a space, so the glyph reads as a mark set beside the words it leads.
      *
-     * A link short of room cuts its wording short with an ellipsis, wherever the area around it caps its width and
-     * keeps it to one line. Logos and icons beside the wording are left whole, however little room remains.
+     * A link carrying a glyph cuts its own wording short with an ellipsis, wherever the area around it caps its width
+     * and keeps it to one line, since the glyph beside the words is left whole however little room remains.
      */
 
     & > a {
@@ -224,6 +224,32 @@ clay-link {
             text-underline-offset: 0.15em; /* The ordinary gap below the baseline, clear of the text it marks. */
         }
 
+    }
+
+}
+
+/*
+ * A link carrying wording alone is set inline, so the box around it reads it as the text it is and cuts the line
+ * once, the wording and whatever follows it alike. A flex box is an atomic inline instead, which a box cutting its
+ * content short can only slice mid-glyph, having no text of its own there to end in an ellipsis. A link leading its
+ * wording with a glyph keeps the flex line that centres the two, and goes on cutting its own wording short.
+ */
+
+clay-link:has(> a > span:only-child) {
+
+    display: inline;
+
+    /*
+     * A row laying out its items in a line stretches the link to the height of the tallest of them, which leaves the
+     * wording at the top of the box it is given. The line is centred in it instead, so the words stay level with
+     * whatever stands beside them, as the flex line the link was laid out as kept them. An inline link is left as it
+     * is, taking its place on the line of text around it.
+     */
+
+    align-content: center;
+
+    & > a {
+        display: inline;
     }
 
 }
