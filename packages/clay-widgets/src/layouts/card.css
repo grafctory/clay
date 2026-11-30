@@ -15,9 +15,11 @@
  */
 
 /*
- * A card lays its parts out as a two-column grid: the title over the description in a main column, the badge over the
- * image in a side column kept to the end of the card, as wide as what it holds up to the cap set below. A card given
- * a number of lines fixes the width of the side column beside an image instead, so a run of cards ends alike.
+ * A card lays its parts out as a grid: the title over the description in a main column, the badge over the image in a
+ * side column kept to the end of the card, as wide as what it holds up to the cap set below. A card given a number of
+ * lines fixes the width of the image instead, so a run of cards ends alike, and opens a track beside it where a badge
+ * outgrowing the image takes its room from the title rather than being cut short. The badge, the description and the
+ * image are placed from the end of the card, so one set of rules holds them whether or not that track is there.
  */
 
 /*
@@ -33,8 +35,8 @@
 }
 
 /*
- * The proportions of the side column beside an image in a card given a number of lines, as a width-to-height ratio
- * over the height of the lines. Landscape by default, as the pictures standing for an item usually are.
+ * The proportions of the picture in a card given a number of lines, as a width-to-height ratio over the height of
+ * the lines. Landscape by default, as the pictures standing for an item usually are.
  */
 
 @property --clay-card-image-ratio {
@@ -99,7 +101,7 @@ clay-card {
     & > div {
 
         grid-row: 2;
-        grid-column: 1;
+        grid-column: 1 / -2;
         justify-self: stretch;
 
         /* A description with no image beneath the side column runs on under the badge. */
@@ -118,10 +120,10 @@ clay-card {
 
     & > .badge {
 
-        /* Held to the column, or the line keeps its full width and spills over the title rather than clipping. */
+        /* Held to the room it is given, or the line keeps its full width and spills over the title instead. */
 
         max-width: 100%;
-        grid-column: 2;
+        grid-column: 2 / -1;
         justify-self: end;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -142,7 +144,7 @@ clay-card {
 
         min-width: 0;
         grid-row: 2;
-        grid-column: 2;
+        grid-column: -2 / -1;
         justify-self: end;
         text-align: end;
         font-style: normal;
@@ -176,13 +178,22 @@ clay-card {
         /*
          * Beside an image, the side column takes a fixed width rather than the width of the picture. The description
          * then keeps its width while the picture loads, and a run of cards ends every description at the same edge.
+         * A badge wider than the image spans the track opening before it, which the main column pays for, so the
+         * description and the image stay where a reader found them on the card above. The track is capped at what
+         * the side column has left over the image, so a long badge is cut short before it crowds out the title.
          */
 
         &:has(> i) {
-            grid-template-columns: 1fr min(
+
+            --clay-card-image-width: min(
                     var(--clay-card-side-max-width),
                     var(--clay-card-lines) * 1lh * (var(--clay-card-image-ratio))
             );
+
+            grid-template-columns: 1fr fit-content(
+                    calc(var(--clay-card-side-max-width) - var(--clay-card-image-width))
+            ) var(--clay-card-image-width);
+
         }
 
     }

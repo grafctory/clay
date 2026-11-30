@@ -32,6 +32,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `@grafctory/clay-widgets/card` - a badge wider than the image beside it takes the room it needs from the title,
+  rather than being cut short at the width of the picture, so a count or a classification reaches a reader whole. The
+  description and the image keep their edges while it does, so a reader still runs an eye down a run of cards against
+  one edge. A long badge is cut short with an ellipsis only once the side column reaches the cap set by the
+  `--clay-card-side-max-width` knob, which holds it to a share of a narrow card and is unchanged
+
 - `@grafctory/clay-markdown` - a document costs a reader only the grammars for the languages its code blocks
   name and, where its text carries a shortcode, the table naming the emoji, each fetched as a text calls for it. The
   Markdown stack of a built page drops by about 190 kB minified, 60 kB gzipped, so a page rendering Markdown no longer

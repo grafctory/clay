@@ -37,7 +37,8 @@ const looks: ReadonlyArray<NonNullable<Options["look"]>> = ["subtle", "normal", 
  * Creates the summary card section.
  *
  * Shows runs of entries standing for their items by a captioned picture, by an icon or initials, and by nothing, and
- * the same entries again in a narrow box, where the side column gives way to the main one, and on a surface.
+ * the same entries again in a narrow box, where the side column gives way to the main one. Shows them once more cut
+ * to a number of lines, where a badge wider than the image takes the room it needs from the title, and on a surface.
  *
  * @returns The summary card section
  */
@@ -100,6 +101,44 @@ export function Cards() {
 		<div class="columns">
 			<Frame label="wide">{survey}{minutes}{plan}</Frame>
 			<Frame label="narrow">{survey}{minutes}{plan}</Frame>
+		</div>
+
+		<p>Given a number of <code>lines</code>, a card cuts its description short and holds its image to a fixed
+			width, so every description in a run ends at the same edge whatever the picture. A badge wider than the
+			image takes the room it needs from the title, leaving that edge and the image where they are.</p>
+
+		<div class="frames">
+			<Frame label={<code>lines={3}</code>}>
+
+				<Card
+					lines={3}
+					title="Alpine survey"
+					badge="Report · 2025"
+					image={<Image src={landscape("#bcd7ea", "#3f6b4c", "#f2c14e")} caption="Field Survey Team"/>}
+				>
+					Snow cover and glacier retreat measured across the western range over five seasons, with the
+					station data the figures are drawn from, the methods used to collect it and the caveats that
+					apply to the earliest years of the record.
+				</Card>
+
+				<Card
+					lines={3}
+					title="Concept scheme"
+					badge="1,064 concepts · Taxonomy"
+					image={<Image src={landscape("#e7e2d6", "#7a6a52", "#c2452d")} caption="Plate 14, 1908"/>}
+				>
+					Subject headings for the collection, arranged in a hierarchy of broader and narrower terms, with
+					the scope notes that tell curators which heading to reach for and the cross references between
+					the terms that overlap.
+				</Card>
+
+				<Card lines={3} title="Maria Rossi" badge="Person" image={<>MR</>}>
+					Lead researcher for the climate programme and contact point for data access requests, standing
+					in for the programme office on the steering committee and on the panel that reviews proposals
+					for new field stations.
+				</Card>
+
+			</Frame>
 		</div>
 
 		<p>Empty parts are left out: a card may carry a title alone, and a picture failing to load leaves the

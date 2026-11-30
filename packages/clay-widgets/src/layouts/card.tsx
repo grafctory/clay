@@ -46,10 +46,12 @@ import "./card.css";
  * A card given a number of lines cuts its description short with an ellipsis past them, and holds its image to the
  * same height. A run of cards then keeps its entries alike in height, with text and image ending together.
  *
- * A card given a number of lines and an image fixes the width of its side column, whatever the proportions of the
- * picture. The description keeps its width while the picture loads, and a run of cards ends every description at the
- * same edge. The column is sized for a landscape picture up to the cap, and the `--clay-card-image-ratio` knob retunes
- * it to other proportions. A picture that does not match is scaled down to fit the column, and is never cropped.
+ * A card given a number of lines and an image fixes the width of the picture, whatever its proportions. The
+ * description keeps its width while the picture loads, and a run of cards ends every description at the same edge. The
+ * picture is sized for a landscape shot up to the cap, and the `--clay-card-image-ratio` knob retunes it to other
+ * proportions. A picture that does not match is scaled down to fit, and is never cropped. A badge wider than the
+ * picture takes the room it needs from the title, so a count or a classification reaches a reader whole, and is cut
+ * short with an ellipsis only once the badge and the picture together reach the cap.
  *
  * @param options The widget configuration
  *
@@ -76,8 +78,8 @@ export function Card({
 
 	/**
 	 * The most lines the description shows before it is cut short with an ellipsis. The image is held to the same
-	 * height, in a side column of fixed width. If omitted, the description shows in full, and the image keeps its own
-	 * height in a side column as wide as the picture, so the edge the description ends at varies from card to card.
+	 * height and to a fixed width. If omitted, the description shows in full, and the image keeps its own height in a
+	 * side column as wide as the picture, so the edge the description ends at varies from card to card.
 	 */
 	lines?: number
 
@@ -89,7 +91,8 @@ export function Card({
 
 	/**
 	 * The badge classifying the item, at the top of the side column across from the title: a line of text,
-	 * {@link tag!Tag tags} or anything else kept to one line, clipped with an ellipsis where it outruns the column.
+	 * {@link tag!Tag tags} or anything else kept to one line. A badge takes the room it needs from the title, and is
+	 * cut short with an ellipsis only once the side column reaches the cap it is held to.
 	 */
 	badge?: ComponentChildren
 
