@@ -8,7 +8,25 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 > [!NOTE]
 > Packages published under the `@grafctory` scope from version 0.4.1; earlier versions were published under `@metreeca`.
 
-## [0.7.0](https://github.com/grafctory/clay/compare/v0.6.0...HEAD)
+## [Unreleased](https://github.com/grafctory/clay/compare/v0.7.0...HEAD)
+
+## [0.7.0](https://github.com/grafctory/clay/compare/v0.6.0...v0.7.0) - 2026-12-02
+
+### Changed
+
+- **Breaking**: `@grafctory/clay` - upgrade `@grafctory/http` to `^0.7.0`; projects using it alongside this package
+  raise their own range to match, so a single copy is shared
+
+- **Breaking**: `@grafctory/clay/fetch` - the shared client answers an exchange that fails without a response as an
+  RFC 9209 intermediary would, rather than with a network error. The response carries a status such as `502` for a
+  refused connection or `504` for a timeout. Its `Proxy-Status` field names the error type. An exchange the caller
+  aborts rejects with an `AbortError`, as the platform `fetch` does. To migrate, replace checks for
+  `status === NetworkError` with checks on the status range or on the `Proxy-Status` field. Handle aborted exchanges in
+  a `catch` on the call
+
+- **Breaking**: `@grafctory/clay/asset` - `useAsset()` states the status of the failure response, such as `502`, where
+  no server answered, rather than `NetworkError`. It still states `NetworkError` outside any `Fetch` context. To
+  migrate, treat any status outside the `2xx` range as a failure rather than testing for `NetworkError`
 
 ## [0.6.0](https://github.com/grafctory/clay/compare/v0.5.0...v0.6.0) - 2026-11-30
 

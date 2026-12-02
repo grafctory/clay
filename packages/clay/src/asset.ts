@@ -48,7 +48,8 @@ import { useFetch } from "./fetch.js";
  *
  * @returns The text of the asset, or `undefined` while it is being retrieved; if the asset cannot be retrieved, the
  *     status code of the response, such as {@link @grafctory/http!NotFound NotFound} for a missing asset, or
- *     {@link @grafctory/http!NetworkError NetworkError} if no server answered at all
+ *     {@link @grafctory/http!BadGateway BadGateway} if no server answered at all; outside any {@link fetch!Fetch Fetch}
+ *     context, an exchange failing without a response states {@link @grafctory/http!NetworkError NetworkError}
  */
 export function useAsset(path: string): undefined | number | string {
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { InternalServerError, NetworkError, NotFound } from "@grafctory/http";
+import { BadGateway, InternalServerError, NotFound } from "@grafctory/http";
 import { createElement, render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -314,7 +314,7 @@ describe("useAsset()", () => {
 
 		});
 
-		it("should state a network error for a failed exchange", async () => {
+		it("should state a bad gateway for a failed exchange", async () => {
 
 			history.replaceState(null, "", "/guide/");
 
@@ -322,7 +322,7 @@ describe("useAsset()", () => {
 
 			await respond(new TypeError("network down"));
 
-			expect(text()).toBe(`<failed ${NetworkError}>`);
+			expect(text()).toBe(`<failed ${BadGateway}>`);
 
 		});
 
