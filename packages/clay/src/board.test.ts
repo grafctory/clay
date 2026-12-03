@@ -385,7 +385,11 @@ describe("useBoard()", () => {
 			});
 
 			it("should word the problem by its explanation", async () => {
-				expect(message({ status: 404, title: "Not Found", detail: "unknown resource" })).toBe("unknown resource");
+				expect(message({
+					status: 404,
+					title: "Not Found",
+					detail: "unknown resource"
+				})).toBe("unknown resource");
 			});
 
 			it("should word the problem by its summary, failing an explanation", async () => {

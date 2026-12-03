@@ -79,7 +79,7 @@
   },
   "dependencies": {
     "@grafctory/core": "^0.14.3",
-    "@grafctory/http": "^0.7.0"
+    "@grafctory/http": "^0.8.0"
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",
