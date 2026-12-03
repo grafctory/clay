@@ -36,6 +36,7 @@
 import { createFetch, type Fetch } from "@grafctory/http";
 import { headers } from "@grafctory/http/headers";
 import { monitor } from "@grafctory/http/monitor";
+import { resolve } from "@grafctory/http/resolve";
 import { transport } from "@grafctory/http/transport";
 import { type ComponentChildren, createContext, createElement } from "preact";
 import { useContext, useState } from "preact/hooks";
@@ -62,6 +63,10 @@ const StatusContext = createContext<boolean>(false);
  * Extends the client with the services every interface relies on: JSON is asked for unless an exchange states the
  * content it expects on its own terms, and every exchange in flight counts towards the busy status, so that waiting is
  * stated without any call site taking part.
+ *
+ * An exchange getting no response, such as one to an unreachable server, is answered as a gateway would answer it,
+ * with an unsuccessful response stating why: call sites handle every failure as a response, and only a caller abort
+ * still rejects.
  *
  * Whatever a deployment settles for itself stays with the consumer: a client assembled with
  * {@link @grafctory/http!createFetch createFetch} and handed over keeps the services above, with its own middlewares
@@ -99,6 +104,7 @@ export function Fetch({
 	const [client] = useState(() => createFetch(
 		monitor({ busy: setStatus }),
 		headers({ "Accept": "application/json" }),
+		resolve(),
 		transport(fetch)
 	));
 
