@@ -1288,6 +1288,119 @@ describe("Routes", () => {
 
 		});
 
+		describe("after a query replaced outside the router", () => {
+
+			/**
+			 * A stand-in for the Navigation API, which happy-dom lacks: the router reads the address of the entry a
+			 * traversal is about to leave.
+			 */
+			const navigation = Object.assign(new EventTarget(), { currentEntry: { key: "first", url: "" } });
+
+			beforeEach(() => {
+				vi.stubGlobal("navigation", navigation);
+				vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+			});
+
+			afterEach(() => {
+				vi.unstubAllGlobals();
+				vi.restoreAllMocks();
+			});
+
+
+			/**
+			 * Mounts the counting view, then replaces its query as a view recording its own state in the location does.
+			 */
+			function replaced(href?: string) {
+
+				const counted = counting(href);
+
+				act(() => history.replaceState(null, "", "/catalogue/?~label=art"));
+
+				navigation.currentEntry = { key: "first", url: location.href };
+
+				return counted;
+
+			}
+
+			/**
+			 * Moves the location to a route as the browser does, announcing the entry left before landing.
+			 */
+			function browse(navigationType: string, key: string, route: string): void {
+				act(() => {
+					navigation.dispatchEvent(Object.assign(new Event("navigate"), { navigationType }));
+					navigation.currentEntry = { key, url: new URL(route, location.href).href };
+					history.replaceState(null, "", route);
+					window.dispatchEvent(new PopStateEvent("popstate"));
+				});
+			}
+
+
+			it("should remount the view on a link back to the place the last navigation reached", async () => {
+
+				const { mounts } = replaced("/catalogue/");
+
+				act(() => document.querySelector("a")?.click());
+
+				expect(location.search).toBe("");
+				expect(mounts).toHaveBeenCalledTimes(2);
+
+			});
+
+			it("should remount the view on a link to an empty query", async () => {
+
+				const { mounts } = replaced("/catalogue/?");
+
+				act(() => document.querySelector("a")?.click());
+
+				expect(location.search).toBe("");
+				expect(mounts).toHaveBeenCalledTimes(2);
+
+			});
+
+			it("should remount the view on a navigation back to the place the last navigation reached", async () => {
+
+				const { mounts, navigate } = replaced();
+
+				act(() => navigate()("/catalogue/"));
+
+				expect(mounts).toHaveBeenCalledTimes(2);
+
+			});
+
+			it("should remount the view on browser history navigation back to the place last reached", async () => {
+
+				const { mounts } = replaced();
+
+				browse("traverse", "second", "/catalogue/");
+
+				expect(mounts).toHaveBeenCalledTimes(2);
+
+			});
+
+			it("should leave the view mounted on a fragment navigation after browser history navigation", async () => {
+
+				const { mounts } = replaced();
+
+				browse("traverse", "second", "/catalogue/");
+				browse("push", "third", "/catalogue/#part");
+
+				expect(mounts).toHaveBeenCalledTimes(2);
+
+			});
+
+			it("should leave the view mounted on a link to the address on show", async () => {
+
+				const { mounts } = replaced("/catalogue/?~label=art");
+
+				act(() => document.querySelector("a")?.click());
+
+				expect(location.search).toBe("?~label=art");
+				expect(mounts).toHaveBeenCalledTimes(1);
+
+			});
+
+		});
+
 		it("should leave the view mounted on a navigation changing the annex alone", async () => {
 
 			const { mounts, navigate } = counting();

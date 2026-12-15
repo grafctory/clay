@@ -10,6 +10,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased](https://github.com/grafctory/clay/compare/v0.9.0...HEAD)
 
+### Fixed
+
+- `Routes` mounts its views afresh when a link, a navigator call or a move through the browser history leads back
+  to the address a query replaced in place had left, so a link can clear the state a view records in the location
+  ([#22](https://github.com/grafctory/clay/issues/22))
+
 ## [0.9.0](https://github.com/grafctory/clay/compare/v0.8.0...v0.9.0) - 2026-12-04
 
 ### Changed

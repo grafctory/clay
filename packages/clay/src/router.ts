@@ -205,11 +205,13 @@ const RouterContext = createContext<Readonly<{
 	annex: string
 
 	/**
-	 * The route without its annex and the query the last navigation moved to, keying the views {@link Routes} renders:
-	 * a navigation changing the query mounts them afresh, while a change of annex alone, or a query replaced outside
-	 * the router through `history.replaceState`, leaves them mounted with the state they reached.
+	 * The key of the views {@link Routes} renders, counting the navigations that move the route or the query.
+	 *
+	 * A navigation moving either away from the address on show mounts the views afresh, even one going back to the
+	 * place a query replaced through `history.replaceState` had left. The replacement itself leaves the views mounted
+	 * with the state they reached, as does a change of annex alone, so a view keeps what it records in the location.
 	 */
-	place: string
+	visit: number
 
 	/**
 	 * The navigator, as returned by {@link useRouter}.
@@ -220,7 +222,7 @@ const RouterContext = createContext<Readonly<{
 
 	route: "",
 	annex: "",
-	place: "",
+	visit: 0,
 
 	navigate: () => {}
 
@@ -395,12 +397,17 @@ export function Router({
 
 }) {
 
-	const [{ place, title }, setStatus] = useState<Readonly<{ place: string, title: string }>>(() => ({
+	const [{ place, visit, title }, setStatus] = useState<Readonly<{
+		place: string
+		visit: number
+		title: string
+	}>>(() => ({
 		place: here(),
+		visit: 0,
 		title: ""
 	}));
 
-	const { route, annex, query } = parse(place);
+	const { route, annex } = parse(place);
 
 	// document.title lives outside the rendered tree, so it follows the title once rendered
 
@@ -475,6 +482,15 @@ export function Router({
 
 	useEffect(() => {
 
+		/*
+		 * The Navigation API announces the address every navigation leaves before the browser moves the location. A
+		 * popstate landing is compared with that address rather than with the place the last navigation reached, since
+		 * a view may have replaced its own query in place since then, as it records its state in the location.
+		 */
+
+		let left: Optional<string>;
+
+
 		function click(event: MouseEvent): void {
 
 			const plain = !event.altKey
@@ -521,7 +537,7 @@ export function Router({
 
 					} finally {
 
-						update(true);
+						update(true, before);
 
 						if ( lands(before, here()) ) {
 							setLanding({ hash: new URL(href).hash });
@@ -590,6 +606,8 @@ export function Router({
 
 			const key = navigations()?.currentEntry?.key;
 
+			left = opt(navigations()?.currentEntry?.url ?? undefined, address);
+
 			if ( event.navigationType === "replace" ) {
 				// the reader stays on the entry, maybe on a view just landed and still at its top: its positions stand
 			} else if ( isDefined(key) ) {
@@ -604,7 +622,7 @@ export function Router({
 
 			const key = navigations()?.currentEntry?.key;
 
-			update(true);
+			update(true, left);
 
 			if ( isDefined(key) ) {
 				setTraversal({ key });
@@ -655,6 +673,7 @@ export function Router({
 			? history.state
 			: state;
 
+		const before = here();
 		const moved = $route !== location.href;
 
 		try {
@@ -663,15 +682,15 @@ export function Router({
 
 		} finally {
 
-			update(moved, $title);
+			update(moved, before, $title);
 
 		}
 
 	}, []);
 
 	const routing = useMemo(() => ({
-		route, annex, place: `${route}${query}`, navigate
-	}), [route, annex, query, navigate]); // a change of title alone leaves the readers of the route alone
+		route, annex, visit, navigate
+	}), [route, annex, visit, navigate]); // a change of title alone leaves the readers of the route alone
 
 
 	return createElement(RouterContext.Provider, {
@@ -684,19 +703,25 @@ export function Router({
 	/**
 	 * Brings the router up to date with the browser location and the page title.
 	 *
-	 * Renders again only if either actually changed.
+	 * Renders again only if either actually changed. Mounts the views afresh if the location reached another route or
+	 * another query than the place it left, even when that place is no longer the one the last navigation reached.
 	 *
 	 * @param moved True to catch up with the browser location; false to keep the place, since a title or a state set
 	 * alone leaves a query replaced outside the router through `history.replaceState` in place
+	 * @param left The place the browser location left, path and query; if undefined, the place the last navigation
+	 * reached, which misses any query replaced outside the router through `history.replaceState` since then
 	 * @param title The title of the page; if undefined, the current title on the same route, none on another one
 	 */
-	function update(moved: boolean, title?: string): void {
+	function update(moved: boolean, left?: string, title?: string): void {
 		setStatus(status => {
 
 			const place = moved ? here() : status.place;
+			const visit = moved && !stays(left ?? status.place, place) ? status.visit+1 : status.visit;
 			const named = title ?? (parse(place).route === parse(status.place).route ? status.title : "");
 
-			return place === status.place && named === status.title ? status : { place, title: named };
+			return place === status.place && visit === status.visit && named === status.title
+				? status
+				: { place, visit, title: named };
 
 		});
 	}
@@ -708,7 +733,7 @@ export function Router({
 	 * @returns The location path and query, the hash left out as it never moves the page to another view
 	 */
 	function here(): string {
-		return `${location.pathname}${location.search}`;
+		return address(location.href);
 	}
 
 }
@@ -725,11 +750,17 @@ export function Router({
  *
  * Renders nothing during a redirection, so neither it nor a nested {@link Routes} shows a route on its way out.
  *
- * Mounts the view afresh whenever a navigation moves the location, the query included, so that a view reads the query
- * as it mounts: a link from `/courses/` to `/courses/?~label=art` mounts the catalogue again with the new criteria. A
- * query replaced through `history.replaceState` outside the router, as a view recording its own state in the location
- * does, leaves the view mounted with the state it reached, until the next navigation moves the location again. A
- * navigation changing the annex alone leaves the view mounted too, rendering again only what reads the annex.
+ * Mounts the view afresh whenever a navigation moves the location to another route or query, so the view reads the
+ * query as it mounts: a link from `/courses/` to `/courses/?~label=art` remounts the catalogue with the new criteria.
+ *
+ * A view may record its own state in the location, replacing the query through `history.replaceState` outside the
+ * router. The view then stays mounted with the state it reached, until a navigation moves the location away from the
+ * address on show, even back to the address the replacement left. Once `/courses/` is replaced with
+ * `/courses/?~label=art`, a link or a navigator call to `/courses/` mounts the catalogue again with no criteria, while
+ * a link to `/courses/?~label=art` leaves it mounted. Going back to `/courses/` through the browser history mounts it
+ * again, only in browsers offering the [Navigation API](https://developer.mozilla.org/docs/Web/API/Navigation_API).
+ *
+ * A navigation changing the annex alone leaves the view mounted too, rendering again only what reads the annex.
  *
  * @param options The routes configuration
  *
@@ -754,7 +785,7 @@ export function Routes({
 
 }): ComponentChildren {
 
-	const { route, annex, place, navigate } = useContext(RouterContext);
+	const { route, annex, visit, navigate } = useContext(RouterContext);
 	const { path, wild } = useContext(RoutesContext);
 	const title = useContext(TitleContext);
 
@@ -807,7 +838,7 @@ export function Routes({
 				: route;
 
 		return createElement(RoutesContext.Provider, {
-			key: place, // a navigation changing the query alone mounts the view afresh
+			key: visit, // a move of the route or the query mounts the view afresh, even back to a past place
 			value: { path: opened, wild: table[Wildcard] }
 		}, hit.entry);
 
@@ -1019,6 +1050,25 @@ function lands(before: string, after: string): boolean {
 }
 
 /**
+ * Checks whether a move of the browser location leaves the views mounted.
+ *
+ * Moves changing the annex alone leave them mounted; moves to another route or query mount them afresh.
+ *
+ * @param before The place the location left, path and query
+ * @param after The place the location reached
+ *
+ * @returns true if neither the route nor the query changed; false otherwise
+ */
+function stays(before: string, after: string): boolean {
+
+	const from = parse(before);
+	const to = parse(after);
+
+	return from.route === to.route && from.query === to.query;
+
+}
+
+/**
  * Tidies a title as the page on show is named.
  *
  * @param title The title to tidy
@@ -1030,6 +1080,21 @@ function plain(title: string): string {
 	const tidied = tidy(title);
 
 	return tidied === app.name ? "" : tidied;
+
+}
+
+/**
+ * Identifies the place a URL stands at.
+ *
+ * @param href The absolute URL
+ *
+ * @returns The URL path and query, the hash left out as it never moves the page to another view
+ */
+function address(href: string): string {
+
+	const { pathname, search } = new URL(href);
+
+	return `${pathname}${search}`;
 
 }
 
