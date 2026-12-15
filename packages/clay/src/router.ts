@@ -64,7 +64,7 @@
  *   whatever annex the route carries, so an annexed pattern goes before the plain pattern it refines
  * - **Catch-all**: `*` matches any route; placed last, it handles the routes the patterns before it leave unhandled,
  *   as a not-found view shown within the layout of the section or as a redirection; `*` is rejected within any other
- *   pattern, so `/users/*` and `/*` are not glob patterns but invalid ones
+ *   pattern, so `/users/*` and `/*` are not glob patterns but invalid ones, failing as soon as the table renders
  *
  * A view needing the matched steps reads the route with {@link useRoute}.
  *
@@ -146,7 +146,7 @@
  * @module
  */
 
-import { isArray, isDefined, isNull, isNumber, isObject, isString, opt, Optional } from "@grafctory/core";
+import { isArray, isDefined, isNull, isNumber, isObject, isString, opt, type Optional } from "@grafctory/core";
 import { tidy } from "@grafctory/core/strings";
 import { type ComponentChildren, createContext, createElement, type VNode } from "preact";
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "preact/hooks";
@@ -245,10 +245,9 @@ const RoutesContext = createContext<Readonly<{
 	 *
 	 * - under a subtree pattern, it ends with `/`, and a nested table sees what follows it: under `/users/`, the
 	 *   path is `/users/` and a nested table sees `/all` for the route `/users/all`
-	 * - under any other pattern, it is the whole route, and a nested table sees `/`: under `/users/:id`, the path is
-	 *   `/users/123` for the route `/users/123`
-	 * - under the catch-all pattern `*`, it is the path of the enclosing table, and a nested table sees what that
-	 *   one sees
+	 * - under any other pattern, it is the whole route: under `/users/:id`, the path is `/users/123` for the route
+	 *   `/users/123`, and a nested table sees `/`, as the pattern leaves nothing of the route over for it
+	 * - under the catch-all pattern `*`, it is the path of the enclosing table, and a nested table sees the same route
 	 */
 	path: string
 
@@ -372,7 +371,7 @@ export interface Router {
  *   is cleared, so the next keystroke never acts on a control of the page left behind
  * - a link to another site opens in a new browsing context
  * - an image outside any link toggles its `active` attribute, which the `@grafctory/skin` stylesheet reads to show it
- *   over the whole viewport; an image inside a link is left to the link
+ *   over the whole viewport; an image inside a link is left alone, so that a click on it follows the link instead
  *
  * An enlarged image is restored by another click on it, by `Escape`, or as soon as the focus moves, so a keyboard user
  * never ends up on a control the image covers. Enlarging is a visual convenience over content the image already
@@ -455,8 +454,8 @@ export function Router({
 			target?.scrollIntoView();
 
 			/*
-			 * The focus lands on the content, or nowhere, rather than on a control of the page left behind. A landmark is
-			 * focusable through its tabindex alone, so one without it leaves a control it holds to be cleared as well.
+			 * The focus lands on the content, or nowhere, rather than on a control of the page left behind. A landmark
+			 * is focusable through its tabindex alone, so without one any control it holds is cleared as well.
 			 */
 
 			const content = main?.hasAttribute("tabindex") ? main : undefined;
@@ -1050,25 +1049,6 @@ function lands(before: string, after: string): boolean {
 }
 
 /**
- * Checks whether a move of the browser location leaves the views mounted.
- *
- * Moves changing the annex alone leave them mounted; moves to another route or query mount them afresh.
- *
- * @param before The place the location left, path and query
- * @param after The place the location reached
- *
- * @returns true if neither the route nor the query changed; false otherwise
- */
-function stays(before: string, after: string): boolean {
-
-	const from = parse(before);
-	const to = parse(after);
-
-	return from.route === to.route && from.query === to.query;
-
-}
-
-/**
  * Tidies a title as the page on show is named.
  *
  * @param title The title to tidy
@@ -1080,21 +1060,6 @@ function plain(title: string): string {
 	const tidied = tidy(title);
 
 	return tidied === app.name ? "" : tidied;
-
-}
-
-/**
- * Identifies the place a URL stands at.
- *
- * @param href The absolute URL
- *
- * @returns The URL path and query, the hash left out as it never moves the page to another view
- */
-function address(href: string): string {
-
-	const { pathname, search } = new URL(href);
-
-	return `${pathname}${search}`;
 
 }
 
@@ -1281,5 +1246,39 @@ function reposition(positions: Positions): () => void {
 		ReaderInput.forEach(type => window.removeEventListener(type, stop, { capture: true }));
 
 	}
+
+}
+
+/**
+ * Checks whether a move of the browser location leaves the views mounted.
+ *
+ * Moves changing the annex alone leave them mounted; moves to another route or query mount them afresh.
+ *
+ * @param before The place the location left, path and query
+ * @param after The place the location reached
+ *
+ * @returns true if neither the route nor the query changed; false otherwise
+ */
+function stays(before: string, after: string): boolean {
+
+	const from = parse(before);
+	const to = parse(after);
+
+	return from.route === to.route && from.query === to.query;
+
+}
+
+/**
+ * Identifies the place a URL stands at.
+ *
+ * @param href The absolute URL
+ *
+ * @returns The URL path and query, the hash left out as it never moves the page to another view
+ */
+function address(href: string): string {
+
+	const { pathname, search } = new URL(href);
+
+	return `${pathname}${search}`;
 
 }

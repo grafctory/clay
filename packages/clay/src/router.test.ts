@@ -160,7 +160,7 @@ describe("Router", () => {
 
 			});
 
-			it("should bring every box scrolling inside the main landmark to its top when following a link", async () => {
+			it("should bring every box scrolling inside the main landmark to its top on a followed link", async () => {
 
 				vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 
@@ -218,7 +218,8 @@ describe("Router", () => {
 
 			await act(async () => document.querySelector("a")?.click());
 
-			expect(reveal.mock.contexts.map(element => element instanceof Element ? element.id : undefined)).toEqual(["part"]);
+			expect(reveal.mock.contexts.map(element => element instanceof Element ? element.id : undefined))
+				.toEqual(["part"]);
 
 		});
 
@@ -230,7 +231,8 @@ describe("Router", () => {
 
 			mount({ "/other": createElement("section", {}, createElement("h2", { id: "part" }, "part")) });
 
-			expect(reveal.mock.contexts.map(element => element instanceof Element ? element.id : undefined)).toEqual(["part"]);
+			expect(reveal.mock.contexts.map(element => element instanceof Element ? element.id : undefined))
+				.toEqual(["part"]);
 
 		});
 
@@ -368,9 +370,11 @@ describe("Router", () => {
 			 * Lets boxes scroll no further than the content loaded so far, as browsers do.
 			 */
 			function clamp(limit: () => number): void {
-				vi.spyOn(Element.prototype, "scrollTo").mockImplementation(function (this: Element, ...args: unknown[]) {
-					this.scrollTop = Math.min(Number(args[1]), limit());
-				});
+				vi.spyOn(Element.prototype, "scrollTo").mockImplementation(
+					function (this: Element, ...args: unknown[]) {
+						this.scrollTop = Math.min(Number(args[1]), limit());
+					}
+				);
 			}
 
 
@@ -588,7 +592,9 @@ describe("Router", () => {
 		it("should move the focus to the main landmark when following a link", async () => {
 
 			mount({
-				"/": createElement<JSX.HTMLAttributes<HTMLElement>>("main", { tabIndex: -1 }, createElement("a", { href: "/other" }, "link")),
+				"/": createElement<JSX.HTMLAttributes<HTMLElement>>("main", { tabIndex: -1 },
+					createElement("a", { href: "/other" }, "link")
+				),
 				"/other": createElement<JSX.HTMLAttributes<HTMLElement>>("main", { tabIndex: -1 }, "other")
 			});
 
@@ -603,7 +609,8 @@ describe("Router", () => {
 
 		it("should leave the focus where the main landmark passes it on within itself", async () => {
 
-			const forward = ({ target, currentTarget }: FocusEvent) => target === currentTarget && currentTarget instanceof HTMLElement
+			const forward = ({ target, currentTarget }: FocusEvent) =>
+				target === currentTarget && currentTarget instanceof HTMLElement
 				? currentTarget.querySelector<HTMLElement>("div")?.focus()
 				: undefined;
 
@@ -647,7 +654,11 @@ describe("Router", () => {
 
 			history.replaceState(null, "", "/items");
 
-			mount({ "/items": createElement<JSX.HTMLAttributes<HTMLElement>>("main", { tabIndex: -1 }, createElement("a", { href: "/items;table" }, "table")) });
+			mount({
+				"/items": createElement<JSX.HTMLAttributes<HTMLElement>>("main", { tabIndex: -1 },
+					createElement("a", { href: "/items;table" }, "table")
+				)
+			});
 
 			document.querySelector("a")?.focus();
 
@@ -1388,6 +1399,30 @@ describe("Routes", () => {
 
 			});
 
+			it("should remount the view on a redirection back to the place the last navigation reached", async () => {
+
+				const mounts = vi.fn();
+
+				const View: FunctionComponent = () => {
+
+					useEffect(() => mounts(), []);
+
+					return createElement("a", { href: "/archive/" }, "link");
+
+				};
+
+				history.replaceState(null, "", "/catalogue/");
+
+				mount({ "/archive/": "/catalogue/", "/catalogue/": createElement(View, {}) });
+
+				act(() => history.replaceState(null, "", "/catalogue/?~label=art"));
+				act(() => document.querySelector("a")?.click());
+
+				expect(`${location.pathname}${location.search}`).toBe("/catalogue/");
+				expect(mounts).toHaveBeenCalledTimes(2);
+
+			});
+
 			it("should leave the view mounted on a link to the address on show", async () => {
 
 				const { mounts } = replaced("/catalogue/?~label=art");
@@ -1621,7 +1656,9 @@ describe("Routes", () => {
 			history.replaceState(null, "", "/users/123/posts");
 
 			mount({
-				"/users/": createElement("main", {}, "users ", createElement(section({ "/": createElement("p", {}, "list") }), {})),
+				"/users/": createElement("main", {}, "users ",
+					createElement(section({ "/": createElement("p", {}, "list") }), {})
+				),
 				"*": createElement(Here, {})
 			});
 
