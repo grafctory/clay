@@ -10,6 +10,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.10.0](https://github.com/grafctory/clay/compare/v0.9.0...HEAD)
 
+### Changed
+
+- **Breaking**: Upgrade `@grafctory/core` to `^0.16.0` and `@grafctory/http` to `^0.10.0`; projects using Core or HTTP
+  alongside these packages raise their own dependencies to match, so that every package shares a single copy of each
+
 ### Fixed
 
 - `Routes` mounts its views afresh when a link, a navigator call or a move through the browser history leads back
