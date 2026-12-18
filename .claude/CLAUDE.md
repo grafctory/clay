@@ -42,8 +42,7 @@ is out of scope, and belongs to a linked data layer built outside this repositor
 # Package Layout
 
 The root `package.json` `workspaces` glob (`packages/*`) covers the packages, each in its own directory immediately
-under `packages/` (for example `packages/clay`). The private `specimen` is a workspace too, so it installs the packages
-from their working trees rather than from the registry, and shares the root lockfile.
+under `packages/` (for example `packages/clay`).
 
 A package compiles against its siblings through their `dist`, so each `tsconfig.build.json` is `composite` and names
 those siblings under `references`, and the package `build` runs `tsc -b`: the compiler settles the order and brings a
@@ -231,8 +230,9 @@ A sample added to a page takes the place these rules give it, never the end of i
 
 All workspace packages share the root `package.json` version. Beyond the `version` fields the release flow already
 cascades, update the internal `@grafctory/clay*` dependency ranges in every `packages/**/package.json` to match. The
-specimen, a private workspace, takes the packages it shows through `file:` links rather than ranges, so it follows every
-version without being touched, and a newly cut line never leaves it asking the registry for an unpublished release.
+specimen, a self-standing app outside the workspaces, takes the packages it shows through `file:` links rather than
+ranges, so it follows every version without being touched, and a newly cut line never leaves it asking the registry
+for an unpublished release.
 
 When adding, removing, or renaming packages, update the package table in the root `README.md` Installation section to
 match.

@@ -8,14 +8,37 @@
   "readme": "README.md",
   "hostedBaseUrl": "https://grafctory.github.io/clay/",
   "useFirstParagraphOfCommentAsSummary": true,
-  "favicon": "https://www.metreeca.com/200.svg",
-  "sourceLinkExternal": true,
-  "markdownLinkExternal": true,
+  "highlightLanguages": [
+    "shell",
+    "typescript",
+    "tsx",
+    "css",
+    "html"
+  ],
   "externalSymbolLinkMappings": {
     "global": {
       "Error": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error",
       "SyntaxError": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SyntaxError",
       "TypeError": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypeError"
+    },
+    "typescript": {
+      "Element": "https://developer.mozilla.org/en-US/docs/Web/API/Element",
+      "Event": "https://developer.mozilla.org/en-US/docs/Web/API/Event",
+      "EventTarget": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget",
+      "File": "https://developer.mozilla.org/en-US/docs/Web/API/File",
+      "HTMLAnchorElement": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement",
+      "HTMLButtonElement": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement",
+      "HTMLElement": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement",
+      "HTMLInputElement": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement",
+      "HTMLTextAreaElement": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLTextAreaElement",
+      "KeyboardEvent": "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent",
+      "Promise": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise",
+      "RequestInfo": "https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch#resource",
+      "RequestInit": "https://developer.mozilla.org/en-US/docs/Web/API/RequestInit",
+      "Response": "https://developer.mozilla.org/en-US/docs/Web/API/Response",
+      "Storage": "https://developer.mozilla.org/en-US/docs/Web/API/Storage",
+      "SVGElement": "https://developer.mozilla.org/en-US/docs/Web/API/SVGElement",
+      "URL": "https://developer.mozilla.org/en-US/docs/Web/API/URL"
     },
     "@grafctory/core": {
       "*": "https://grafctory.github.io/core/"
@@ -28,8 +51,14 @@
     },
     "preact": {
       "*": "https://preactjs.com/guide/v10/api-reference/"
+    },
+    "@types/hast": {
+      "Root": "https://github.com/syntax-tree/hast#root"
     }
   },
+  "favicon": "https://www.metreeca.com/200.svg",
+  "sourceLinkExternal": true,
+  "markdownLinkExternal": true,
   "navigationLinks": {
     "GitHub": "https://github.com/grafctory/clay"
   },
@@ -39,13 +68,6 @@
   "headings": {
     "readme": false
   },
-  "highlightLanguages": [
-    "shell",
-    "typescript",
-    "tsx",
-    "css",
-    "html"
-  ],
   "packageOptions": {
     "entryPoints": [
       "src/**/*.{ts,tsx}"
@@ -57,8 +79,8 @@
       "**/*.test-d.ts"
     ],
     "tsconfig": "./tsconfig.build.json",
-    "excludeExternals": true,
     "includeVersion": true,
+    "excludeExternals": true,
     "sortEntryPoints": false,
     "sort": [
       "source-order"

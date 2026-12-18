@@ -16,7 +16,7 @@
 
 import { symlinks } from "@grafctory/rack/vite";
 import preact from "@preact/preset-vite";
-import { resolve } from "path";
+import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import pkg from "./package.json" with { type: "json" };
 
@@ -41,11 +41,7 @@ export default defineConfig(() => ({ // https://vite.dev/config/
 		assetsDir: ".",
 		emptyOutDir: true,
 
-		cssTarget: "esnext", // keeps light-dark() tokens intact, lowered fallbacks being invalid in @property values
-
-		rollupOptions: {
-			output: { manualChunks: undefined } // no vendor chunks
-		}
+		cssTarget: "esnext" // keeps light-dark() tokens intact, lowered fallbacks being invalid in @property values
 
 	},
 

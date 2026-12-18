@@ -10,6 +10,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased](https://github.com/grafctory/clay/compare/v0.10.0...HEAD)
 
+### Fixed
+
+- `@grafctory/clay-markdown` declares `@types/hast` among its dependencies, so the `hast` types its published
+  declarations name resolve in a consumer project without a manual install
+
 ## [0.10.0](https://github.com/grafctory/clay/compare/v0.9.0...v0.10.0) - 2026-12-17
 
 ### Changed
