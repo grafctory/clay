@@ -72,7 +72,6 @@
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
-    "@grafctory/clay": "^0.10.0",
     "@types/mdast": "^4.0.4",
     "@types/node": "^22.20.8",
     "typescript": "^6.0.3",
