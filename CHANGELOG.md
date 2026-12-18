@@ -10,6 +10,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased](https://github.com/grafctory/clay/compare/v0.10.0...HEAD)
 
+### Changed
+
+- Every package declares npm 11.5.1 or later in `engines`, next to Node.js 22.22.0, matching the npm release the
+  packages are built and published with
+
 ### Fixed
 
 - `@grafctory/clay-markdown` declares `@types/hast` among its dependencies, so the `hast` types its published

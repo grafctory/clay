@@ -1,3 +1,33 @@
+# References
+
+- [unified](https://unifiedjs.com/) - processing pipeline the Markdown renderer is built on
+  ([GitHub](https://github.com/unifiedjs/unified))
+- [remark-parse](https://remark.js.org/) - Markdown parser feeding the pipeline
+  ([GitHub](https://github.com/remarkjs/remark/tree/HEAD/packages/remark-parse))
+- [remark-frontmatter](https://github.com/remarkjs/remark-frontmatter) - front matter support
+- [remark-github-blockquote-alert](https://jaywcjlove.github.io/remark-github-blockquote-alert) - GitHub alert blocks
+  ([GitHub](https://github.com/jaywcjlove/remark-github-blockquote-alert))
+- [mdast-util-gfm](https://github.com/syntax-tree/mdast-util-gfm) - GitHub Flavored Markdown support in the Markdown
+  tree
+- [micromark-extension-gfm](https://github.com/micromark/micromark-extension-gfm) - GitHub Flavored Markdown support in
+  the tokenizer
+- [mdast-util-find-and-replace](https://github.com/syntax-tree/mdast-util-find-and-replace) - text replacement in the
+  Markdown tree, for emoji shortcodes
+- [gemoji](https://github.com/wooorm/gemoji) - GitHub emoji shortcode table
+- [remark-rehype](https://github.com/remarkjs/remark-rehype) - bridge from the Markdown tree to the HTML tree
+- [rehype-slug](https://github.com/rehypejs/rehype-slug) - heading anchors
+- [hast-util-heading-rank](https://github.com/syntax-tree/hast-util-heading-rank) - heading levels in the HTML tree
+- [unist-util-visit](https://github.com/syntax-tree/unist-util-visit) - syntax tree traversal
+- [hast-util-to-jsx-runtime](https://github.com/syntax-tree/hast-util-to-jsx-runtime) - renders the HTML tree as Preact
+  elements
+- [lowlight](https://github.com/wooorm/lowlight) - syntax highlighting of code fences as HTML trees
+- [highlight.js](https://highlightjs.org/) - language grammars behind the highlighting
+  ([GitHub](https://github.com/highlightjs/highlight.js))
+- [@types/hast](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/hast) - HTML tree types the
+  published declarations expose
+- [@types/mdast](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/mdast) - Markdown tree types the
+  sources are typed against
+
 # Syntax Highlighting
 
 The languages a fenced code block may be coloured in are listed in the `Grammars` catalogue of `src/index.core.ts`,
